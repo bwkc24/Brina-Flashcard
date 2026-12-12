@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Brina 雙語字卡</title>
+  <style>
+    :root {
+      --bg: #fffaf0;
+      --card-bg: #ffffff;
+      --primary: #ff7a59;
+      --secondary: #2ec4b6;
+      --text: #2b2d42;
+      --ok: #2a9d8f;
+      --err: #e76f51;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, #fffaf0 0%, #fef3e2 100%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .controls,
+    .mode-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 10px 15px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease, background-color 0.2s ease;
+    }
+
+    button:active {
+      transform: translateY(2px);
+    }
+
+    button.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .categories {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cat-btn {
+      flex: 1 1 calc(33.333% - 8px);
+      min-width: 96px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 780px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flashcard-wrap {
+      width: min(88vw, 340px);
+      height: min(94vw, 370px);
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card-bg);
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(43, 45, 66, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      border: 4px solid #ffffff;
+    }
+
+    .face.back {
+      transform: rotateY(180deg);
+      background: #fff9ec;
+    }
+
+    .media-slot {
+      width: 150px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .media-slot img.card-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 16px;
+    }
+
+    .emoji-art {
+      font-size: 5rem;
+      line-height: 1.1;
+    }
+
+    .word-label {
+      font-size: 1.9rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .sub-label {
+      margin-top: 4px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #525870;
+      text-align: center;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      opacity: 0.65;
+    }
+
+    .nav-row {
+      margin-top: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: var(--secondary);
+      color: #ffffff;
+      min-width: 100px;
+    }
+
+    .game-panel {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .game-panel.active {
+      display: flex;
+    }
+
+    .learn-panel.hidden {
+      display: none;
+    }
+
+    .prompt-bar {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 14px 22px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .score-bar {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .grid-choices {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(130px, 1fr));
+      gap: 14px;
+    }
+
+    .choice-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+      border: 3px solid transparent;
+    }
+
+    .choice-card .media-slot {
+      width: 92px;
+      height: 92px;
+      margin-bottom: 8px;
+    }
+
+    .choice-card .emoji-art {
+      font-size: 3.3rem;
+    }
+
+    .choice-card .word-label {
+      font-size: 1.3rem;
+    }
+
+    .choice-card .sub-label {
+      font-size: 1rem;
+    }
+
+    .choice-card.correct {
+      border-color: var(--ok);
+      background: #e9f9f6;
+    }
+
+    .choice-card.wrong {
+      border-color: var(--err);
+      background: #fdeceb;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Brina 雙語字卡</h1>
+    <div class="controls">
+      <button id="lang-mode-btn" type="button">語音：英文＋廣東話</button>
+      <div class="mode-switch">
+        <button id="btn-learn" class="active" type="button">學習</button>
+        <button id="btn-game" type="button">配對遊戲</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="categories" id="categories"></nav>
+
+  <main class="stage">
+    <section class="learn-panel" id="learn-panel">
+      <div class="flashcard-wrap" id="flashcard-wrap" role="button" aria-label="翻開字卡並播放發音">
+        <div class="flashcard" id="flashcard">
+          <div class="face front">
+            <div class="media-slot" id="front-media"></div>
+            <div class="word-label" id="front-word">A a</div>
+            <div class="sub-label" id="front-cantonese">A</div>
+            <div class="hint">點擊翻卡並聽發音</div>
+          </div>
+          <div class="face back">
+            <div class="media-slot" id="back-media"></div>
+            <div class="word-label" id="back-word">A a</div>
+            <div class="sub-label" id="back-cantonese">A</div>
+            <div class="hint">再點一下翻回正面</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn" id="prev-btn" type="button">上一張</button>
+        <span id="card-counter">1 / 26</span>
+        <button class="nav-btn" id="next-btn" type="button">下一張</button>
+      </div>
+    </section>
+
+    <section class="game-panel" id="game-panel">
+      <div class="score-bar" id="score-bar">得分：0</div>
+      <div class="prompt-bar" id="game-prompt">找出：A a（A）</div>
+      <div class="grid-choices" id="grid-choices"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const ALPHABET_CARDS = [
+        { word: "A a", speakEn: "a", zh: "A", emoji: "🅰️", backEmoji: "🍎" },
+        { word: "B b", speakEn: "b", zh: "B", emoji: "🅱️", backEmoji: "🐻" },
+        { word: "C c", speakEn: "c", zh: "C", emoji: "©️", backEmoji: "🐱" },
+        { word: "D d", speakEn: "d", zh: "D", emoji: "🔤", backEmoji: "🐶" },
+        { word: "E e", speakEn: "e", zh: "E", emoji: "🔤", backEmoji: "🥚" },
+        { word: "F f", speakEn: "f", zh: "F", emoji: "🔤", backEmoji: "🐸" },
+        { word: "G g", speakEn: "g", zh: "G", emoji: "🔤", backEmoji: "🍇" },
+        { word: "H h", speakEn: "h", zh: "H", emoji: "🔤", backEmoji: "🏠" },
+        { word: "I i", speakEn: "i", zh: "I", emoji: "ℹ️", backEmoji: "🍦" },
+        { word: "J j", speakEn: "j", zh: "J", emoji: "🔤", backEmoji: "🧃" },
+        { word: "K k", speakEn: "k", zh: "K", emoji: "🔤", backEmoji: "🪁" },
+        { word: "L l", speakEn: "l", zh: "L", emoji: "🔤", backEmoji: "🦁" },
+        { word: "M m", speakEn: "m", zh: "M", emoji: "Ⓜ️", backEmoji: "🌙" },
+        { word: "N n", speakEn: "n", zh: "N", emoji: "🔤", backEmoji: "🪺" },
+        { word: "O o", speakEn: "o", zh: "O", emoji: "⭕", backEmoji: "🍊" },
+        { word: "P p", speakEn: "p", zh: "P", emoji: "🅿️", backEmoji: "🐷" },
+        { word: "Q q", speakEn: "q", zh: "Q", emoji: "🔤", backEmoji: "👑" },
+        { word: "R r", speakEn: "r", zh: "R", emoji: "®️", backEmoji: "🌈" },
+        { word: "S s", speakEn: "s", zh: "S", emoji: "🔤", backEmoji: "☀️" },
+        { word: "T t", speakEn: "t", zh: "T", emoji: "🔤", backEmoji: "🐢" },
+        { word: "U u", speakEn: "u", zh: "U", emoji: "🔤", backEmoji: "☔" },
+        { word: "V v", speakEn: "v", zh: "V", emoji: "🔤", backEmoji: "🎻" },
+        { word: "W w", speakEn: "w", zh: "W", emoji: "🔤", backEmoji: "🐳" },
+        { word: "X x", speakEn: "x", zh: "X", emoji: "🔤", backEmoji: "🎵" },
+        { word: "Y y", speakEn: "y", zh: "Y", emoji: "🔤", backEmoji: "🪀" },
+        { word: "Z z", speakEn: "z", zh: "Z", emoji: "💤", backEmoji: "🦓" }
+      ];
+
+      const DECKS = {
+        "字母 Alphabet": ALPHABET_CARDS,
+        "動物 Animals": [
+          { word: "Dog", zh: "狗仔", image: "assets/images/dog.png", emoji: "🐶", backEmoji: "🦴" },
+          { word: "Cat", zh: "貓仔", image: "assets/images/cat.png", emoji: "🐱", backEmoji: "🧶" },
+          { word: "Duck", zh: "鴨仔", emoji: "🦆", backEmoji: "🌊" },
+          { word: "Frog", zh: "青蛙", emoji: "🐸", backEmoji: "🪷" },
+          { word: "Bird", zh: "雀仔", emoji: "🐦", backEmoji: "🪺" },
+          { word: "Fish", zh: "魚仔", emoji: "🐠", backEmoji: "🫧" },
+          { word: "Cow", zh: "牛牛", emoji: "🐮", backEmoji: "🥛" },
+          { word: "Pig", zh: "豬仔", emoji: "🐷", backEmoji: "泥" },
+          { word: "Horse", zh: "馬仔", emoji: "🐴", backEmoji: "🥕" },
+          { word: "Sheep", zh: "羊咩", emoji: "🐑", backEmoji: "☁️" },
+          { word: "Rabbit", zh: "兔仔", emoji: "🐰", backEmoji: "🥕" },
+          { word: "Bear", zh: "熊仔", emoji: "🐻", backEmoji: "🍯" },
+          { word: "Lion", zh: "獅子", emoji: "🦁", backEmoji: "👑" },
+          { word: "Tiger", zh: "老虎", emoji: "🐯", backEmoji: "🐾" },
+          { word: "Elephant", zh: "大象", emoji: "🐘", backEmoji: "🥜" },
+          { word: "Monkey", zh: "馬騮", emoji: "🐵", backEmoji: "🍌" },
+          { word: "Chicken", zh: "雞仔", emoji: "🐔", backEmoji: "🥚" },
+          { word: "Bee", zh: "蜜蜂", emoji: "🐝", backEmoji: "🌸" },
+          { word: "Butterfly", zh: "蝴蝶", emoji: "🦋", backEmoji: "🌺" },
+          { word: "Turtle", zh: "龜龜", emoji: "🐢", backEmoji: "🥬" }
+        ],
+        "食物 Food": [
+          { word: "Apple", zh: "蘋果", image: "assets/images/apple.png", emoji: "🍎", backEmoji: "🥧" },
+          { word: "Banana", zh: "香蕉", image: "assets/images/banana.png", emoji: "🍌", backEmoji: "🐒" },
+          { word: "Cookie", zh: "曲奇", emoji: "🍪", backEmoji: "🥛" },
+          { word: "Pizza", zh: "薄餅", emoji: "🍕", backEmoji: "🧀" },
+          { word: "Milk", zh: "牛奶", emoji: "🥛", backEmoji: "🥣" },
+          { word: "Bread", zh: "麵包", emoji: "🍞", backEmoji: "🧈" },
+          { word: "Egg", zh: "雞蛋", emoji: "🥚", backEmoji: "🍳" },
+          { word: "Rice", zh: "白飯", emoji: "🍚", backEmoji: "🥢" },
+          { word: "Noodles", zh: "麵條", emoji: "🍜", backEmoji: "🥣" },
+          { word: "Orange", zh: "橙", emoji: "🍊", backEmoji: "🧃" },
+          { word: "Grape", zh: "提子", emoji: "🍇", backEmoji: "🍇" },
+          { word: "Strawberry", zh: "士多啤梨", emoji: "🍓", backEmoji: "🍰" },
+          { word: "Watermelon", zh: "西瓜", emoji: "🍉", backEmoji: "☀️" },
+          { word: "Carrot", zh: "紅蘿蔔", emoji: "🥕", backEmoji: "🐰" },
+          { word: "Corn", zh: "粟米", emoji: "🌽", backEmoji: "🧈" },
+          { word: "Cheese", zh: "芝士", emoji: "🧀", backEmoji: "🐭" },
+          { word: "Cake", zh: "蛋糕", emoji: "🎂", backEmoji: "🕯️" },
+          { word: "Ice Cream", zh: "雪糕", emoji: "🍨", backEmoji: "🍦" },
+          { word: "Soup", zh: "湯", emoji: "🍲", backEmoji: "🥄" },
+          { word: "Juice", zh: "果汁", emoji: "🧃", backEmoji: "🥤" }
+        ],
+        "顏色 Colors": [
+          { word: "Red", zh: "紅色", emoji: "❤️", backEmoji: "🍓" },
+          { word: "Blue", zh: "藍色", emoji: "💙", backEmoji: "🐳" },
+          { word: "Yellow", zh: "黃色", emoji: "💛", backEmoji: "☀️" },
+          { word: "Green", zh: "綠色", emoji: "💚", backEmoji: "🌿" },
+          { word: "Orange", zh: "橙色", emoji: "🧡", backEmoji: "🍊" },
+          { word: "Purple", zh: "紫色", emoji: "💜", backEmoji: "🍇" },
+          { word: "Pink", zh: "粉紅色", emoji: "🩷", backEmoji: "🌸" },
+          { word: "Brown", zh: "啡色", emoji: "🤎", backEmoji: "🍫" },
+          { word: "Black", zh: "黑色", emoji: "🖤", backEmoji: "🐱" },
+          { word: "White", zh: "白色", emoji: "🤍", backEmoji: "☁️" },
+          { word: "Gray", zh: "灰色", emoji: "🩶", backEmoji: "🐘" },
+          { word: "Gold", zh: "金色", emoji: "🟨", backEmoji: "⭐" },
+          { word: "Silver", zh: "銀色", emoji: "⬜", backEmoji: "🌙" },
+          { word: "Light Blue", zh: "淺藍色", emoji: "🩵", backEmoji: "💧" },
+          { word: "Dark Blue", zh: "深藍色", emoji: "🟦", backEmoji: "🌊" },
+          { word: "Lime", zh: "青綠色", emoji: "🟩", backEmoji: "🐸" },
+          { word: "Peach", zh: "桃色", emoji: "🍑", backEmoji: "🍑" },
+          { word: "Coral", zh: "珊瑚色", emoji: "🟥", backEmoji: "🪸" },
+          { word: "Cream", zh: "奶油色", emoji: "🟨", backEmoji: "🍦" },
+          { word: "Rainbow", zh: "彩虹色", emoji: "🌈", backEmoji: "🌦️" }
+        ],
+        "數字 Numbers": [
+          { word: "One", zh: "一", emoji: "1️⃣", backEmoji: "⭐" },
+          { word: "Two", zh: "二", emoji: "2️⃣", backEmoji: "👟" },
+          { word: "Three", zh: "三", emoji: "3️⃣", backEmoji: "🎈" },
+          { word: "Four", zh: "四", emoji: "4️⃣", backEmoji: "🍀" },
+          { word: "Five", zh: "五", emoji: "5️⃣", backEmoji: "🖐️" },
+          { word: "Six", zh: "六", emoji: "6️⃣", backEmoji: "🎲" },
+          { word: "Seven", zh: "七", emoji: "7️⃣", backEmoji: "🌈" },
+          { word: "Eight", zh: "八", emoji: "8️⃣", backEmoji: "🐙" },
+          { word: "Nine", zh: "九", emoji: "9️⃣", backEmoji: "🐱" },
+          { word: "Ten", zh: "十", emoji: "🔟", backEmoji: "🙌" },
+          { word: "Eleven", zh: "十一", emoji: "1️⃣", backEmoji: "🕚" },
+          { word: "Twelve", zh: "十二", emoji: "2️⃣", backEmoji: "🕛" },
+          { word: "Thirteen", zh: "十三", emoji: "3️⃣", backEmoji: "🔢" },
+          { word: "Fourteen", zh: "十四", emoji: "4️⃣", backEmoji: "🔢" },
+          { word: "Fifteen", zh: "十五", emoji: "5️⃣", backEmoji: "🔢" },
+          { word: "Sixteen", zh: "十六", emoji: "6️⃣", backEmoji: "🔢" },
+          { word: "Seventeen", zh: "十七", emoji: "7️⃣", backEmoji: "🔢" },
+          { word: "Eighteen", zh: "十八", emoji: "8️⃣", backEmoji: "🔢" },
+          { word: "Nineteen", zh: "十九", emoji: "9️⃣", backEmoji: "🔢" },
+          { word: "Twenty", zh: "二十", emoji: "2️⃣", backEmoji: "🎉" }
+        ],
+        "形狀 Shapes": [
+          { word: "Star", zh: "星星", emoji: "⭐", backEmoji: "🌙" },
+          { word: "Heart", zh: "心形", emoji: "💖", backEmoji: "🧸" },
+          { word: "Circle", zh: "圓形", emoji: "🟠", backEmoji: "⚽" },
+          { word: "Square", zh: "正方形", emoji: "🟦", backEmoji: "🎁" },
+          { word: "Triangle", zh: "三角形", emoji: "🔺", backEmoji: "⛰️" },
+          { word: "Diamond", zh: "菱形", emoji: "🔷", backEmoji: "💎" },
+          { word: "Oval", zh: "橢圓形", emoji: "🥚", backEmoji: "🥚" },
+          { word: "Crescent", zh: "月牙形", emoji: "🌙", backEmoji: "✨" },
+          { word: "Arrow", zh: "箭頭", emoji: "➡️", backEmoji: "🎯" },
+          { word: "Cross", zh: "十字形", emoji: "➕", backEmoji: "🩺" },
+          { word: "Ring", zh: "圓環", emoji: "⭕", backEmoji: "🍩" },
+          { word: "Cube", zh: "立方體", emoji: "🧊", backEmoji: "🎲" },
+          { word: "Cone", zh: "圓錐體", emoji: "🍦", backEmoji: "🎉" },
+          { word: "Line", zh: "直線", emoji: "➖", backEmoji: "📏" },
+          { word: "Dot", zh: "圓點", emoji: "⚫", backEmoji: "🔴" },
+          { word: "Wave", zh: "波浪", emoji: "〰️", backEmoji: "🌊" },
+          { word: "Arch", zh: "拱形", emoji: "🌈", backEmoji: "🌉" },
+          { word: "Crown", zh: "皇冠形", emoji: "👑", backEmoji: "🫅" },
+          { word: "Bell", zh: "鐘形", emoji: "🔔", backEmoji: "🎵" },
+          { word: "Leaf", zh: "樹葉形", emoji: "🍃", backEmoji: "🌿" }
+        ],
+        "家人 Family": [
+          { word: "Mom", zh: "媽媽", emoji: "👩", backEmoji: "💐" },
+          { word: "Dad", zh: "爸爸", emoji: "👨", backEmoji: "🧢" },
+          { word: "Baby", zh: "BB", emoji: "👶", backEmoji: "🍼" },
+          { word: "Grandma", zh: "婆婆 嫲嫲", emoji: "👵", backEmoji: "🫖" },
+          { word: "Grandpa", zh: "公公 爺爺", emoji: "👴", backEmoji: "📰" },
+          { word: "Brother", zh: "哥哥／弟弟", emoji: "👦", backEmoji: "⚽" },
+          { word: "Sister", zh: "姐姐 妹妹", emoji: "👧", backEmoji: "🎀" },
+          { word: "Aunt", zh: "姨姨／姑姐", emoji: "👩‍🦱", backEmoji: "👜" },
+          { word: "Uncle", zh: "舅父／伯父", emoji: "👨‍🦱", backEmoji: "🕶️" },
+          { word: "Cousin", zh: "表兄弟姊妹", emoji: "🧒", backEmoji: "🎈" },
+          { word: "Family", zh: "一家人", emoji: "👨‍👩‍👧‍👦", backEmoji: "🏠" },
+          { word: "Son", zh: "仔仔", emoji: "👦", backEmoji: "🧸" },
+          { word: "Daughter", zh: "女女", emoji: "👧", backEmoji: "🪆" },
+          { word: "Parents", zh: "父母", emoji: "👫", backEmoji: "💖" },
+          { word: "Grandparents", zh: "祖父母", emoji: "👵👴", backEmoji: "🍵" },
+          { word: "Toddler", zh: "學行BB", emoji: "🧒", backEmoji: "👟" },
+          { word: "Friend", zh: "朋友", emoji: "🤝", backEmoji: "😊" },
+          { word: "Teacher", zh: "老師", emoji: "👩‍🏫", backEmoji: "📚" },
+          { word: "Helper", zh: "姐姐", emoji: "👩‍🍳", backEmoji: "🧹" },
+          { word: "Pet", zh: "寵物", emoji: "🐾", backEmoji: "🐶" }
+        ],
+        "玩具 Toys": [
+          { word: "Ball", zh: "波波", emoji: "⚽", backEmoji: "🥅" },
+          { word: "Teddy", zh: "熊仔", emoji: "🧸", backEmoji: "💤" },
+          { word: "Drum", zh: "鼓", emoji: "🥁", backEmoji: "🎵" },
+          { word: "Car", zh: "車仔", emoji: "🚗", backEmoji: "🚦" },
+          { word: "Train", zh: "火車", emoji: "🚂", backEmoji: "🛤️" },
+          { word: "Bus", zh: "巴士", emoji: "🚌", backEmoji: "🚏" },
+          { word: "Boat", zh: "船仔", emoji: "⛵", backEmoji: "🌊" },
+          { word: "Airplane", zh: "飛機", emoji: "✈️", backEmoji: "☁️" },
+          { word: "Blocks", zh: "積木", emoji: "🧱", backEmoji: "🏗️" },
+          { word: "Puzzle", zh: "拼圖", emoji: "🧩", backEmoji: "🧠" },
+          { word: "Doll", zh: "公仔", emoji: "🪆", backEmoji: "🎀" },
+          { word: "Kite", zh: "風箏", emoji: "🪁", backEmoji: "🌬️" },
+          { word: "Balloon", zh: "氣球", emoji: "🎈", backEmoji: "🎉" },
+          { word: "Yo-yo", zh: "搖搖", emoji: "🪀", backEmoji: "🔁" },
+          { word: "Guitar", zh: "結他", emoji: "🎸", backEmoji: "🎶" },
+          { word: "Piano", zh: "鋼琴", emoji: "🎹", backEmoji: "🎼" },
+          { word: "Trumpet", zh: "小號", emoji: "🎺", backEmoji: "📣" },
+          { word: "Robot", zh: "機械人", emoji: "🤖", backEmoji: "⚙️" },
+          { word: "Slide", zh: "滑梯", emoji: "🛝", backEmoji: "😄" },
+          { word: "Swing", zh: "鞦韆", emoji: "🌳", backEmoji: "🌤️" }
+        ],
+        "自然 Nature": [
+          { word: "Sun", zh: "太陽", emoji: "☀️", backEmoji: "😎" },
+          { word: "Tree", zh: "大樹", emoji: "🌳", backEmoji: "🐦" },
+          { word: "Flower", zh: "花朵", emoji: "🌸", backEmoji: "🐝" },
+          { word: "Moon", zh: "月亮", emoji: "🌙", backEmoji: "✨" },
+          { word: "Star", zh: "星星", emoji: "⭐", backEmoji: "🌌" },
+          { word: "Cloud", zh: "雲朵", emoji: "☁️", backEmoji: "🌤️" },
+          { word: "Rain", zh: "落雨", emoji: "🌧️", backEmoji: "☔" },
+          { word: "Snow", zh: "落雪", emoji: "❄️", backEmoji: "⛄" },
+          { word: "Wind", zh: "風", emoji: "💨", backEmoji: "🍃" },
+          { word: "Rainbow", zh: "彩虹", emoji: "🌈", backEmoji: "🌦️" },
+          { word: "Mountain", zh: "山", emoji: "⛰️", backEmoji: "🥾" },
+          { word: "River", zh: "河", emoji: "🏞️", backEmoji: "🐟" },
+          { word: "Ocean", zh: "大海", emoji: "🌊", backEmoji: "🐚" },
+          { word: "Beach", zh: "沙灘", emoji: "🏖️", backEmoji: "🦀" },
+          { word: "Leaf", zh: "樹葉", emoji: "🍃", backEmoji: "🍂" },
+          { word: "Grass", zh: "草地", emoji: "🌱", backEmoji: "🐞" },
+          { word: "Rock", zh: "石頭", emoji: "🪨", backEmoji: "⛰️" },
+          { word: "Fire", zh: "火", emoji: "🔥", backEmoji: "🏕️" },
+          { word: "Earth", zh: "地球", emoji: "🌍", backEmoji: "🪐" },
+          { word: "Sky", zh: "天空", emoji: "🌌", backEmoji: "🕊️" }
+        ]
+      };
+
+      const Speech = {
+        speakSingle(text, lang, rate, onDone) {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (typeof onDone === "function") onDone();
+          };
+
+          const timer = setTimeout(finish, 1800);
+
+          if (!("speechSynthesis" in window) || !text) {
+            finish();
+            return;
+          }
+
+          try {
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = lang;
+            utter.rate = rate;
+
+            const voices = window.speechSynthesis.getVoices();
+            const matched = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+            if (matched) {
+              utter.voice = matched;
+            }
+
+            utter.onend = finish;
+            utter.onerror = finish;
+            window.speechSynthesis.speak(utter);
+          } catch (_) {
+            finish();
+          }
+        },
+
+        speakBilingual(enText, zhHkText, mode, onAllDone) {
+          if ("speechSynthesis" in window) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch (_) {}
+          }
+
+          if (mode === "en") {
+            this.speakSingle(enText, "en-US", 0.92, onAllDone);
+            return;
+          }
+
+          if (mode === "zh") {
+            this.speakSingle(zhHkText, "zh-HK", 0.95, onAllDone);
+            return;
+          }
+
+          this.speakSingle(enText, "en-US", 0.92, () => {
+            this.speakSingle(zhHkText, "zh-HK", 0.95, onAllDone);
+          });
+        }
+      };
+
+      const categories = Object.keys(DECKS);
+      const LANG_MODES = [
+        { id: "both", label: "語音：英文＋廣東話" },
+        { id: "en", label: "語音：只讀英文" },
+        { id: "zh", label: "語音：只讀廣東話" }
+      ];
+
+      let currentCategory = categories[0];
+      let currentIndex = 0;
+      let isFlipped = false;
+      let mode = "learn";
+      let langModeIndex = 0;
+      let score = 0;
+      let targetCard = null;
+      let roundLocked = false;
+
+      const categoriesEl = document.getElementById("categories");
+      const langModeBtn = document.getElementById("lang-mode-btn");
+      const btnLearn = document.getElementById("btn-learn");
+      const btnGame = document.getElementById("btn-game");
+      const learnPanel = document.getElementById("learn-panel");
+      const gamePanel = document.getElementById("game-panel");
+      const flashcardWrap = document.getElementById("flashcard-wrap");
+      const flashcard = document.getElementById("flashcard");
+      const frontMedia = document.getElementById("front-media");
+      const frontWord = document.getElementById("front-word");
+      const frontCantonese = document.getElementById("front-cantonese");
+      const backMedia = document.getElementById("back-media");
+      const backWord = document.getElementById("back-word");
+      const backCantonese = document.getElementById("back-cantonese");
+      const cardCounter = document.getElementById("card-counter");
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const scoreBar = document.getElementById("score-bar");
+      const gamePrompt = document.getElementById("game-prompt");
+      const gridChoices = document.getElementById("grid-choices");
+
+      function getCurrentLangMode() {
+        return LANG_MODES[langModeIndex].id;
+      }
+
+      function getSpokenEnglish(item) {
+        return item.speakEn || item.word;
+      }
+
+      function renderMedia(containerEl, item, useBackEmoji) {
+        containerEl.innerHTML = "";
+        const fallbackEmoji = useBackEmoji ? (item.backEmoji || item.emoji) : item.emoji;
+
+        const showEmoji = () => {
+          containerEl.innerHTML = `<div class="emoji-art">${fallbackEmoji}</div>`;
+        };
+
+        if (!useBackEmoji && item.image) {
+          const img = document.createElement("img");
+          img.className = "card-img";
+          img.src = item.image;
+          img.alt = `${item.word} ${item.zh}`;
+          img.addEventListener("error", showEmoji, { once: true });
+          containerEl.appendChild(img);
+        } else {
+          showEmoji();
+        }
+      }
+
+      function renderCategories() {
+        categoriesEl.innerHTML = "";
+        categories.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-btn" + (cat === currentCategory ? " active" : "");
+          btn.textContent = cat;
+          btn.addEventListener("click", () => {
+            currentCategory = cat;
+            currentIndex = 0;
+            isFlipped = false;
+            flashcard.classList.remove("flipped");
+            renderCategories();
+            if (mode === "learn") {
+              renderCard(false);
+            } else {
+              setupGameRound();
+            }
+          });
+          categoriesEl.appendChild(btn);
+        });
+      }
+
+      function renderCard(shouldSpeak = true) {
+        const cards = DECKS[currentCategory];
+        const item = cards[currentIndex];
+
+        renderMedia(frontMedia, item, false);
+        renderMedia(backMedia, item, true);
+
+        frontWord.textContent = item.word;
+        frontCantonese.textContent = item.zh;
+        backWord.textContent = item.word;
+        backCantonese.textContent = item.zh;
+        cardCounter.textContent = `${currentIndex + 1} / ${cards.length}`;
+
+        if (shouldSpeak) {
+          Speech.speakBilingual(getSpokenEnglish(item), item.zh, getCurrentLangMode());
+        }
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        btnLearn.classList.toggle("active", mode === "learn");
+        btnGame.classList.toggle("active", mode === "game");
+        learnPanel.classList.toggle("hidden", mode !== "learn");
+        gamePanel.classList.toggle("active", mode === "game");
+
+        if (mode === "learn") {
+          isFlipped = false;
+          flashcard.classList.remove("flipped");
+          renderCard(true);
+        } else {
+          setupGameRound();
+        }
+      }
+
+      function setupGameRound() {
+        roundLocked = false;
+        const pool = DECKS[currentCategory];
+        targetCard = pool[Math.floor(Math.random() * pool.length)];
+
+        gamePrompt.textContent = `找出：${targetCard.word}（${targetCard.zh}）`;
+        Speech.speakBilingual(
+          `Find ${getSpokenEnglish(targetCard)}`,
+          `搵吓 ${targetCard.zh}`,
+          getCurrentLangMode()
+        );
+
+        const distractors = pool
+          .filter((item) => item.word !== targetCard.word)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3);
+
+        const choices = [targetCard, ...distractors].sort(() => Math.random() - 0.5);
+        gridChoices.innerHTML = "";
+
+        choices.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-card";
+
+          const mediaDiv = document.createElement("div");
+          mediaDiv.className = "media-slot";
+          renderMedia(mediaDiv, item, false);
+
+          const wordDiv = document.createElement("div");
+          wordDiv.className = "word-label";
+          wordDiv.textContent = item.word;
+
+          const zhDiv = document.createElement("div");
+          zhDiv.className = "sub-label";
+          zhDiv.textContent = item.zh;
+
+          btn.appendChild(mediaDiv);
+          btn.appendChild(wordDiv);
+          btn.appendChild(zhDiv);
+
+          btn.addEventListener("click", () => {
+            if (roundLocked) return;
+
+            if (item.word === targetCard.word) {
+              roundLocked = true;
+              score += 1;
+              scoreBar.textContent = `得分：${score}`;
+              btn.classList.add("correct");
+              Speech.speakBilingual(
+                `Great job! ${getSpokenEnglish(item)}`,
+                `好叻呀！${item.zh}`,
+                getCurrentLangMode(),
+                () => {
+                  setTimeout(setupGameRound, 500);
+                }
+              );
+            } else {
+              btn.classList.add("wrong");
+              Speech.speakBilingual(
+                "Try again",
+                "再試一次",
+                getCurrentLangMode(),
+                () => {
+                  setTimeout(() => {
+                    btn.classList.remove("wrong");
+                  }, 350);
+                }
+              );
+            }
+          });
+
+          gridChoices.appendChild(btn);
+        });
+      }
+
+      langModeBtn.addEventListener("click", () => {
+        langModeIndex = (langModeIndex + 1) % LANG_MODES.length;
+        langModeBtn.textContent = LANG_MODES[langModeIndex].label;
+      });
+
+      flashcardWrap.addEventListener("click", () => {
+        isFlipped = !isFlipped;
+        flashcard.classList.toggle("flipped", isFlipped);
+        const item = DECKS[currentCategory][currentIndex];
+        Speech.speakBilingual(getSpokenEnglish(item), item.zh, getCurrentLangMode());
+      });
+
+      prevBtn.addEventListener("click", () => {
+        const len = DECKS[currentCategory].length;
+        currentIndex = (currentIndex - 1 + len) % len;
+        isFlipped = false;
+        flashcard.classList.remove("flipped");
+        renderCard(true);
+      });
+
+      nextBtn.addEventListener("click", () => {
+        const len = DECKS[currentCategory].length;
+        currentIndex = (currentIndex + 1) % len;
+        isFlipped = false;
+        flashcard.classList.remove("flipped");
+        renderCard(true);
+      });
+
+      btnLearn.addEventListener("click", () => setMode("learn"));
+      btnGame.addEventListener("click", () => setMode("game"));
+
+      renderCategories();
+      renderCard(false);
+    })();
+  </script>
+</body>
+</html>
