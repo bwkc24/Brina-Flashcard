@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>雙語字卡</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>雙語字卡</title>
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Brina 字卡" />
+  <meta name="apple-mobile-web-app-title" content="雙語字卡" />
   <style>
     :root {
       --bg: #fffaf0;
@@ -71,7 +69,7 @@
       background: #ffffff;
       color: var(--text);
       box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
-      transition: transform 0.12s ease, background-color 0.2s ease;
+      transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.15s ease;
     }
 
     button:active {
@@ -111,11 +109,84 @@
       justify-content: center;
     }
 
+    /* 字母互動牆工具列 */
+    .alpha-toolbar {
+      width: 100%;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .alpha-toolbar.active {
+      display: flex;
+    }
+
+    .alpha-sub-btn {
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      border-radius: 14px;
+    }
+
+    .alpha-wall {
+      width: 100%;
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 10px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .alpha-wall.active {
+      display: grid;
+    }
+
+    .letter-tile {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 12px 6px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.08);
+      border: 3px solid transparent;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .letter-tile .char-main {
+      font-size: 2.1rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .letter-tile .char-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0.65;
+      margin-top: 2px;
+    }
+
+    .letter-tile.lit {
+      transform: scale(1.06) translateY(-2px);
+      background: #fff3d6;
+      border-color: var(--primary);
+      box-shadow: 0 8px 18px rgba(255, 122, 89, 0.25);
+    }
+
     .flashcard-wrap {
       width: min(88vw, 340px);
       height: min(94vw, 370px);
       perspective: 1000px;
       cursor: pointer;
+    }
+
+    .flashcard-wrap.hidden {
+      display: none;
     }
 
     .flashcard {
@@ -178,7 +249,6 @@
       text-align: center;
     }
 
-    /* 認字大字模式樣式 */
     .word-label.hanzi-focus {
       font-size: 6.2rem;
       line-height: 1.15;
@@ -198,6 +268,7 @@
       margin-top: 10px;
       font-size: 0.88rem;
       opacity: 0.65;
+      text-align: center;
     }
 
     .nav-row {
@@ -205,6 +276,10 @@
       display: flex;
       gap: 14px;
       align-items: center;
+    }
+
+    .nav-row.hidden {
+      display: none;
     }
 
     .nav-btn {
@@ -324,6 +399,15 @@
 
   <main class="stage">
     <section class="learn-panel" id="learn-panel">
+      <div class="alpha-toolbar" id="alpha-toolbar">
+        <button type="button" class="alpha-sub-btn active" id="btn-alpha-wall">26字母牆</button>
+        <button type="button" class="alpha-sub-btn" id="btn-alpha-card">翻卡字卡</button>
+        <button type="button" class="alpha-sub-btn" id="btn-case-upper">大楷 A–Z</button>
+        <button type="button" class="alpha-sub-btn" id="btn-case-lower">小楷 a–z</button>
+      </div>
+
+      <div class="alpha-wall" id="alpha-wall" aria-label="26個英文字母互動牆"></div>
+
       <div class="flashcard-wrap" id="flashcard-wrap" role="button" aria-label="翻開字卡並播放發音">
         <div class="flashcard" id="flashcard">
           <div class="face front">
@@ -341,7 +425,7 @@
         </div>
       </div>
 
-      <div class="nav-row">
+      <div class="nav-row" id="nav-row">
         <button class="nav-btn" id="prev-btn" type="button">上一張</button>
         <span id="card-counter">1 / 26</span>
         <button class="nav-btn" id="next-btn" type="button">下一張</button>
@@ -358,32 +442,32 @@
   <script>
     (function () {
       const ALPHABET_CARDS = [
-        { word: "A a", speakEn: "a", zh: "A", emoji: "🅰️", backEmoji: "🍎" },
-        { word: "B b", speakEn: "b", zh: "B", emoji: "🅱️", backEmoji: "🐻" },
-        { word: "C c", speakEn: "c", zh: "C", emoji: "©️", backEmoji: "🐱" },
-        { word: "D d", speakEn: "d", zh: "D", emoji: "🔤", backEmoji: "🐶" },
-        { word: "E e", speakEn: "e", zh: "E", emoji: "🔤", backEmoji: "🥚" },
-        { word: "F f", speakEn: "f", zh: "F", emoji: "🔤", backEmoji: "🐸" },
-        { word: "G g", speakEn: "g", zh: "G", emoji: "🔤", backEmoji: "🍇" },
-        { word: "H h", speakEn: "h", zh: "H", emoji: "🔤", backEmoji: "🏠" },
-        { word: "I i", speakEn: "i", zh: "I", emoji: "ℹ️", backEmoji: "🍦" },
-        { word: "J j", speakEn: "j", zh: "J", emoji: "🔤", backEmoji: "🧃" },
-        { word: "K k", speakEn: "k", zh: "K", emoji: "🔤", backEmoji: "🪁" },
-        { word: "L l", speakEn: "l", zh: "L", emoji: "🔤", backEmoji: "🦁" },
-        { word: "M m", speakEn: "m", zh: "M", emoji: "Ⓜ️", backEmoji: "🌙" },
-        { word: "N n", speakEn: "n", zh: "N", emoji: "🔤", backEmoji: "🪺" },
-        { word: "O o", speakEn: "o", zh: "O", emoji: "⭕", backEmoji: "🍊" },
-        { word: "P p", speakEn: "p", zh: "P", emoji: "🅿️", backEmoji: "🐷" },
-        { word: "Q q", speakEn: "q", zh: "Q", emoji: "🔤", backEmoji: "👑" },
-        { word: "R r", speakEn: "r", zh: "R", emoji: "®️", backEmoji: "🌈" },
-        { word: "S s", speakEn: "s", zh: "S", emoji: "🔤", backEmoji: "☀️" },
-        { word: "T t", speakEn: "t", zh: "T", emoji: "🔤", backEmoji: "🐢" },
-        { word: "U u", speakEn: "u", zh: "U", emoji: "🔤", backEmoji: "☔" },
-        { word: "V v", speakEn: "v", zh: "V", emoji: "🔤", backEmoji: "🎻" },
-        { word: "W w", speakEn: "w", zh: "W", emoji: "🔤", backEmoji: "🐳" },
-        { word: "X x", speakEn: "x", zh: "X", emoji: "🔤", backEmoji: "🎵" },
-        { word: "Y y", speakEn: "y", zh: "Y", emoji: "🔤", backEmoji: "🪀" },
-        { word: "Z z", speakEn: "z", zh: "Z", emoji: "💤", backEmoji: "🦓" }
+        { letter: "A", upper: "A", lower: "a", word: "A a", speakEn: "a", zh: "A", emoji: "🅰️", backEmoji: "🍎" },
+        { letter: "B", upper: "B", lower: "b", word: "B b", speakEn: "b", zh: "B", emoji: "🅱️", backEmoji: "🐻" },
+        { letter: "C", upper: "C", lower: "c", word: "C c", speakEn: "c", zh: "C", emoji: "©️", backEmoji: "🐱" },
+        { letter: "D", upper: "D", lower: "d", word: "D d", speakEn: "d", zh: "D", emoji: "🔤", backEmoji: "🐶" },
+        { letter: "E", upper: "E", lower: "e", word: "E e", speakEn: "e", zh: "E", emoji: "🔤", backEmoji: "🥚" },
+        { letter: "F", upper: "F", lower: "f", word: "F f", speakEn: "f", zh: "F", emoji: "🔤", backEmoji: "🐸" },
+        { letter: "G", upper: "G", lower: "g", word: "G g", speakEn: "g", zh: "G", emoji: "🔤", backEmoji: "🍇" },
+        { letter: "H", upper: "H", lower: "h", word: "H h", speakEn: "h", zh: "H", emoji: "🔤", backEmoji: "🏠" },
+        { letter: "I", upper: "I", lower: "i", word: "I i", speakEn: "i", zh: "I", emoji: "ℹ️", backEmoji: "🍦" },
+        { letter: "J", upper: "J", lower: "j", word: "J j", speakEn: "j", zh: "J", emoji: "🔤", backEmoji: "🧃" },
+        { letter: "K", upper: "K", lower: "k", word: "K k", speakEn: "k", zh: "K", emoji: "🔤", backEmoji: "🪁" },
+        { letter: "L", upper: "L", lower: "l", word: "L l", speakEn: "l", zh: "L", emoji: "🔤", backEmoji: "🦁" },
+        { letter: "M", upper: "M", lower: "m", word: "M m", speakEn: "m", zh: "M", emoji: "Ⓜ️", backEmoji: "🌙" },
+        { letter: "N", upper: "N", lower: "n", word: "N n", speakEn: "n", zh: "N", emoji: "🔤", backEmoji: "🪺" },
+        { letter: "O", upper: "O", lower: "o", word: "O o", speakEn: "o", zh: "O", emoji: "⭕", backEmoji: "🍊" },
+        { letter: "P", upper: "P", lower: "p", word: "P p", speakEn: "p", zh: "P", emoji: "🅿️", backEmoji: "🐷" },
+        { letter: "Q", upper: "Q", lower: "q", word: "Q q", speakEn: "q", zh: "Q", emoji: "🔤", backEmoji: "👑" },
+        { letter: "R", upper: "R", lower: "r", word: "R r", speakEn: "r", zh: "R", emoji: "®️", backEmoji: "🌈" },
+        { letter: "S", upper: "S", lower: "s", word: "S s", speakEn: "s", zh: "S", emoji: "🔤", backEmoji: "☀️" },
+        { letter: "T", upper: "T", lower: "t", word: "T t", speakEn: "t", zh: "T", emoji: "🔤", backEmoji: "🐢" },
+        { letter: "U", upper: "U", lower: "u", word: "U u", speakEn: "u", zh: "U", emoji: "🔤", backEmoji: "☔" },
+        { letter: "V", upper: "V", lower: "v", word: "V v", speakEn: "v", zh: "V", emoji: "🔤", backEmoji: "🎻" },
+        { letter: "W", upper: "W", lower: "w", word: "W w", speakEn: "w", zh: "W", emoji: "🔤", backEmoji: "🐳" },
+        { letter: "X", upper: "X", lower: "x", word: "X x", speakEn: "x", zh: "X", emoji: "🔤", backEmoji: "🎵" },
+        { letter: "Y", upper: "Y", lower: "y", word: "Y y", speakEn: "y", zh: "Y", emoji: "🔤", backEmoji: "🪀" },
+        { letter: "Z", upper: "Z", lower: "z", word: "Z z", speakEn: "z", zh: "Z", emoji: "💤", backEmoji: "🦓" }
       ];
 
       // 來自認字.xlsx 的全部 26 個中文字
@@ -672,12 +756,24 @@
       let targetCard = null;
       let roundLocked = false;
 
+      // 字母類別狀態：預設顯示 26 字母牆（可切換 'wall' 或 'card'），大小楷預設 'upper'（可切 'lower'）
+      let alphaViewMode = "wall";
+      let letterCase = "upper";
+      let isPointerSweeping = false;
+      let lastSweptLetter = null;
+
       const categoriesEl = document.getElementById("categories");
       const langModeBtn = document.getElementById("lang-mode-btn");
       const btnLearn = document.getElementById("btn-learn");
       const btnGame = document.getElementById("btn-game");
       const learnPanel = document.getElementById("learn-panel");
       const gamePanel = document.getElementById("game-panel");
+      const alphaToolbar = document.getElementById("alpha-toolbar");
+      const btnAlphaWall = document.getElementById("btn-alpha-wall");
+      const btnAlphaCard = document.getElementById("btn-alpha-card");
+      const btnCaseUpper = document.getElementById("btn-case-upper");
+      const btnCaseLower = document.getElementById("btn-case-lower");
+      const alphaWall = document.getElementById("alpha-wall");
       const flashcardWrap = document.getElementById("flashcard-wrap");
       const flashcard = document.getElementById("flashcard");
       const frontMedia = document.getElementById("front-media");
@@ -687,6 +783,7 @@
       const backMedia = document.getElementById("back-media");
       const backWord = document.getElementById("back-word");
       const backCantonese = document.getElementById("back-cantonese");
+      const navRow = document.getElementById("nav-row");
       const cardCounter = document.getElementById("card-counter");
       const prevBtn = document.getElementById("prev-btn");
       const nextBtn = document.getElementById("next-btn");
@@ -695,18 +792,26 @@
       const gridChoices = document.getElementById("grid-choices");
 
       function isHanziCategory() {
-        return currentCategory === "認字";
+        return currentCategory === "靈糧認字";
+      }
+
+      function isAlphabetCategory() {
+        return currentCategory === "字母 Alphabet";
+      }
+
+      function getDisplayLetter(item) {
+        if (!item.upper || !item.lower) return item.word;
+        return letterCase === "lower" ? item.lower : item.upper;
       }
 
       function getCurrentLangMode() {
-        // 「認字」類別強制只讀廣東話
         if (isHanziCategory()) return "zh";
         return LANG_MODES[langModeIndex].id;
       }
 
       function updateLangButtonState() {
         if (isHanziCategory()) {
-          langModeBtn.textContent = "語音：廣東話（認字專用）";
+          langModeBtn.textContent = "語音：廣東話（靈糧認字專用）";
           langModeBtn.disabled = true;
           langModeBtn.style.opacity = "0.75";
         } else {
@@ -719,6 +824,79 @@
       function getSpokenEnglish(item) {
         return item.speakEn || item.word;
       }
+
+      function updateAlphaLayoutVisibility() {
+        const showAlphaControls = isAlphabetCategory() && mode === "learn";
+        alphaToolbar.classList.toggle("active", showAlphaControls);
+
+        const showWall = showAlphaControls && alphaViewMode === "wall";
+        alphaWall.classList.toggle("active", showWall);
+        flashcardWrap.classList.toggle("hidden", showWall);
+        navRow.classList.toggle("hidden", showWall);
+
+        btnAlphaWall.classList.toggle("active", alphaViewMode === "wall");
+        btnAlphaCard.classList.toggle("active", alphaViewMode === "card");
+        btnCaseUpper.classList.toggle("active", letterCase === "upper");
+        btnCaseLower.classList.toggle("active", letterCase === "lower");
+      }
+
+      function triggerLetterTile(item, tileEl) {
+        tileEl.classList.add("lit");
+        setTimeout(() => tileEl.classList.remove("lit"), 320);
+        Speech.speakBilingual(getSpokenEnglish(item), item.zh, getCurrentLangMode());
+      }
+
+      function renderAlphaWall() {
+        alphaWall.innerHTML = "";
+        ALPHABET_CARDS.forEach((item) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "letter-tile";
+          tile.dataset.letter = item.letter;
+
+          const mainChar = document.createElement("div");
+          mainChar.className = "char-main";
+          mainChar.textContent = getDisplayLetter(item);
+
+          const subChar = document.createElement("div");
+          subChar.className = "char-sub";
+          subChar.textContent = letterCase === "lower" ? item.upper : item.lower;
+
+          tile.appendChild(mainChar);
+          tile.appendChild(subChar);
+
+          tile.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            isPointerSweeping = true;
+            lastSweptLetter = item.letter;
+            triggerLetterTile(item, tile);
+          });
+
+          alphaWall.appendChild(tile);
+        });
+      }
+
+      alphaWall.addEventListener("pointermove", (e) => {
+        if (!isPointerSweeping) return;
+        const target = document.elementFromPoint(e.clientX, e.clientY);
+        const tile = target && target.closest ? target.closest(".letter-tile") : null;
+        if (!tile) return;
+        const letter = tile.dataset.letter;
+        if (letter && letter !== lastSweptLetter) {
+          lastSweptLetter = letter;
+          const item = ALPHABET_CARDS.find((c) => c.letter === letter);
+          if (item) triggerLetterTile(item, tile);
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        isPointerSweeping = false;
+        lastSweptLetter = null;
+      });
+      window.addEventListener("pointercancel", () => {
+        isPointerSweeping = false;
+        lastSweptLetter = null;
+      });
 
       function renderMedia(containerEl, item, useBackEmoji) {
         containerEl.innerHTML = "";
@@ -753,9 +931,14 @@
             isFlipped = false;
             flashcard.classList.remove("flipped");
             updateLangButtonState();
+            updateAlphaLayoutVisibility();
             renderCategories();
             if (mode === "learn") {
-              renderCard(true);
+              if (isAlphabetCategory() && alphaViewMode === "wall") {
+                renderAlphaWall();
+              } else {
+                renderCard(true);
+              }
             } else {
               setupGameRound();
             }
@@ -770,7 +953,6 @@
         const hanziMode = isHanziCategory();
 
         if (hanziMode) {
-          // 正面只顯示大中文字，不顯示圖案，訓練純認字；背面顯示圖示提示
           frontMedia.style.display = "none";
           frontWord.classList.add("hanzi-focus");
           frontWord.textContent = item.zh;
@@ -790,9 +972,10 @@
           renderMedia(frontMedia, item, false);
           renderMedia(backMedia, item, true);
 
-          frontWord.textContent = item.word;
+          const labelText = isAlphabetCategory() ? getDisplayLetter(item) : item.word;
+          frontWord.textContent = labelText;
           frontCantonese.textContent = item.zh;
-          backWord.textContent = item.word;
+          backWord.textContent = labelText;
           backCantonese.textContent = item.zh;
         }
 
@@ -809,11 +992,16 @@
         btnGame.classList.toggle("active", mode === "game");
         learnPanel.classList.toggle("hidden", mode !== "learn");
         gamePanel.classList.toggle("active", mode === "game");
+        updateAlphaLayoutVisibility();
 
         if (mode === "learn") {
           isFlipped = false;
           flashcard.classList.remove("flipped");
-          renderCard(true);
+          if (isAlphabetCategory() && alphaViewMode === "wall") {
+            renderAlphaWall();
+          } else {
+            renderCard(true);
+          }
         } else {
           setupGameRound();
         }
@@ -840,6 +1028,9 @@
 
         if (hanziMode) {
           gamePrompt.textContent = `🔊 找出「${targetCard.zh}」字（點擊重聽）`;
+        } else if (isAlphabetCategory()) {
+          const disp = getDisplayLetter(targetCard);
+          gamePrompt.textContent = `找出：${disp}（${targetCard.zh}）`;
         } else {
           gamePrompt.textContent = `找出：${targetCard.word}（${targetCard.zh}）`;
         }
@@ -859,7 +1050,6 @@
           btn.className = "choice-card";
 
           if (hanziMode) {
-            // 認字小測驗只顯示中文字形，不靠圖案猜答案
             const wordDiv = document.createElement("div");
             wordDiv.className = "word-label hanzi-choice";
             wordDiv.textContent = item.zh;
@@ -871,7 +1061,7 @@
 
             const wordDiv = document.createElement("div");
             wordDiv.className = "word-label";
-            wordDiv.textContent = item.word;
+            wordDiv.textContent = isAlphabetCategory() ? getDisplayLetter(item) : item.word;
 
             const zhDiv = document.createElement("div");
             zhDiv.className = "sub-label";
@@ -917,6 +1107,42 @@
         });
       }
 
+      btnAlphaWall.addEventListener("click", () => {
+        alphaViewMode = "wall";
+        updateAlphaLayoutVisibility();
+        renderAlphaWall();
+      });
+
+      btnAlphaCard.addEventListener("click", () => {
+        alphaViewMode = "card";
+        isFlipped = false;
+        flashcard.classList.remove("flipped");
+        updateAlphaLayoutVisibility();
+        renderCard(true);
+      });
+
+      btnCaseUpper.addEventListener("click", () => {
+        letterCase = "upper";
+        updateAlphaLayoutVisibility();
+        if (alphaViewMode === "wall") {
+          renderAlphaWall();
+        } else {
+          renderCard(false);
+        }
+        if (mode === "game") setupGameRound();
+      });
+
+      btnCaseLower.addEventListener("click", () => {
+        letterCase = "lower";
+        updateAlphaLayoutVisibility();
+        if (alphaViewMode === "wall") {
+          renderAlphaWall();
+        } else {
+          renderCard(false);
+        }
+        if (mode === "game") setupGameRound();
+      });
+
       gamePrompt.addEventListener("click", speakPrompt);
 
       langModeBtn.addEventListener("click", () => {
@@ -952,8 +1178,13 @@
       btnGame.addEventListener("click", () => setMode("game"));
 
       updateLangButtonState();
+      updateAlphaLayoutVisibility();
       renderCategories();
-      renderCard(false);
+      if (isAlphabetCategory() && alphaViewMode === "wall") {
+        renderAlphaWall();
+      } else {
+        renderCard(false);
+      }
     })();
   </script>
 </body>
