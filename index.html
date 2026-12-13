@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Brina 雙語字卡</title>
+  <title>雙語字卡</title>
   <style>
     :root {
       --bg: #fffaf0;
@@ -173,6 +173,14 @@
       text-align: center;
     }
 
+    /* 認字大字模式樣式 */
+    .word-label.hanzi-focus {
+      font-size: 6.2rem;
+      line-height: 1.15;
+      margin: 12px 0;
+      color: var(--text);
+    }
+
     .sub-label {
       margin-top: 4px;
       font-size: 1.25rem;
@@ -224,6 +232,7 @@
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
       margin-bottom: 16px;
       text-align: center;
+      cursor: pointer;
     }
 
     .score-bar {
@@ -249,6 +258,7 @@
       justify-content: center;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
       border: 3px solid transparent;
+      min-height: 138px;
     }
 
     .choice-card .media-slot {
@@ -263,6 +273,12 @@
 
     .choice-card .word-label {
       font-size: 1.3rem;
+    }
+
+    .choice-card .word-label.hanzi-choice {
+      font-size: 3.6rem;
+      line-height: 1.2;
+      margin: 6px 0;
     }
 
     .choice-card .sub-label {
@@ -309,7 +325,7 @@
             <div class="media-slot" id="front-media"></div>
             <div class="word-label" id="front-word">A a</div>
             <div class="sub-label" id="front-cantonese">A</div>
-            <div class="hint">點擊翻卡並聽發音</div>
+            <div class="hint" id="front-hint">點擊翻卡並聽發音</div>
           </div>
           <div class="face back">
             <div class="media-slot" id="back-media"></div>
@@ -329,7 +345,7 @@
 
     <section class="game-panel" id="game-panel">
       <div class="score-bar" id="score-bar">得分：0</div>
-      <div class="prompt-bar" id="game-prompt">找出：A a（A）</div>
+      <div class="prompt-bar" id="game-prompt" title="點擊重聽發音">找出：A a（A）</div>
       <div class="grid-choices" id="grid-choices"></div>
     </section>
   </main>
@@ -365,7 +381,38 @@
         { word: "Z z", speakEn: "z", zh: "Z", emoji: "💤", backEmoji: "🦓" }
       ];
 
+      // 來自認字.xlsx 的全部 26 個中文字
+      const HANZI_CARDS = [
+        { word: "人", zh: "人", emoji: "🧑", backEmoji: "🧑", hanziOnly: true },
+        { word: "月", zh: "月", emoji: "🌙", backEmoji: "🌙", hanziOnly: true },
+        { word: "大", zh: "大", emoji: "🐘", backEmoji: "🐘", hanziOnly: true },
+        { word: "小", zh: "小", emoji: "🐜", backEmoji: "🐜", hanziOnly: true },
+        { word: "男", zh: "男", emoji: "👦", backEmoji: "👦", hanziOnly: true },
+        { word: "女", zh: "女", emoji: "👧", backEmoji: "👧", hanziOnly: true },
+        { word: "鼻", zh: "鼻", emoji: "👃", backEmoji: "👃", hanziOnly: true },
+        { word: "手", zh: "手", emoji: "✋", backEmoji: "✋", hanziOnly: true },
+        { word: "眼", zh: "眼", emoji: "👁️", backEmoji: "👁️", hanziOnly: true },
+        { word: "口", zh: "口", emoji: "👄", backEmoji: "👄", hanziOnly: true },
+        { word: "腳", zh: "腳", emoji: "🦶", backEmoji: "🦶", hanziOnly: true },
+        { word: "耳", zh: "耳", emoji: "👂", backEmoji: "👂", hanziOnly: true },
+        { word: "牙", zh: "牙", emoji: "🦷", backEmoji: "🦷", hanziOnly: true },
+        { word: "哥", zh: "哥", emoji: "👦", backEmoji: "👦", hanziOnly: true },
+        { word: "弟", zh: "弟", emoji: "🧒", backEmoji: "🧒", hanziOnly: true },
+        { word: "媽", zh: "媽", emoji: "👩", backEmoji: "👩", hanziOnly: true },
+        { word: "爸", zh: "爸", emoji: "👨", backEmoji: "👨", hanziOnly: true },
+        { word: "姐", zh: "姐", emoji: "👧", backEmoji: "👧", hanziOnly: true },
+        { word: "妹", zh: "妹", emoji: "👶", backEmoji: "👶", hanziOnly: true },
+        { word: "上", zh: "上", emoji: "⬆️", backEmoji: "⬆️", hanziOnly: true },
+        { word: "下", zh: "下", emoji: "⬇️", backEmoji: "⬇️", hanziOnly: true },
+        { word: "田", zh: "田", emoji: "🌾", backEmoji: "🌾", hanziOnly: true },
+        { word: "車", zh: "車", emoji: "🚗", backEmoji: "🚗", hanziOnly: true },
+        { word: "石", zh: "石", emoji: "🪨", backEmoji: "🪨", hanziOnly: true },
+        { word: "刀", zh: "刀", emoji: "🔪", backEmoji: "🔪", hanziOnly: true },
+        { word: "山", zh: "山", emoji: "⛰️", backEmoji: "⛰️", hanziOnly: true }
+      ];
+
       const DECKS = {
+        "認字": HANZI_CARDS,
         "字母 Alphabet": ALPHABET_CARDS,
         "動物 Animals": [
           { word: "Dog", zh: "狗仔", image: "assets/images/dog.png", emoji: "🐶", backEmoji: "🦴" },
@@ -375,7 +422,7 @@
           { word: "Bird", zh: "雀仔", emoji: "🐦", backEmoji: "🪺" },
           { word: "Fish", zh: "魚仔", emoji: "🐠", backEmoji: "🫧" },
           { word: "Cow", zh: "牛牛", emoji: "🐮", backEmoji: "🥛" },
-          { word: "Pig", zh: "豬仔", emoji: "🐷", backEmoji: "泥" },
+          { word: "Pig", zh: "豬仔", emoji: "🐷", backEmoji: "🐽" },
           { word: "Horse", zh: "馬仔", emoji: "🐴", backEmoji: "🥕" },
           { word: "Sheep", zh: "羊咩", emoji: "🐑", backEmoji: "☁️" },
           { word: "Rabbit", zh: "兔仔", emoji: "🐰", backEmoji: "🥕" },
@@ -594,12 +641,12 @@
           }
 
           if (mode === "zh") {
-            this.speakSingle(zhHkText, "zh-HK", 0.95, onAllDone);
+            this.speakSingle(zhHkText, "zh-HK", 0.92, onAllDone);
             return;
           }
 
           this.speakSingle(enText, "en-US", 0.92, () => {
-            this.speakSingle(zhHkText, "zh-HK", 0.95, onAllDone);
+            this.speakSingle(zhHkText, "zh-HK", 0.92, onAllDone);
           });
         }
       };
@@ -631,6 +678,7 @@
       const frontMedia = document.getElementById("front-media");
       const frontWord = document.getElementById("front-word");
       const frontCantonese = document.getElementById("front-cantonese");
+      const frontHint = document.getElementById("front-hint");
       const backMedia = document.getElementById("back-media");
       const backWord = document.getElementById("back-word");
       const backCantonese = document.getElementById("back-cantonese");
@@ -641,8 +689,26 @@
       const gamePrompt = document.getElementById("game-prompt");
       const gridChoices = document.getElementById("grid-choices");
 
+      function isHanziCategory() {
+        return currentCategory === "認字";
+      }
+
       function getCurrentLangMode() {
+        // 「認字」類別強制只讀廣東話
+        if (isHanziCategory()) return "zh";
         return LANG_MODES[langModeIndex].id;
+      }
+
+      function updateLangButtonState() {
+        if (isHanziCategory()) {
+          langModeBtn.textContent = "語音：廣東話（認字專用）";
+          langModeBtn.disabled = true;
+          langModeBtn.style.opacity = "0.75";
+        } else {
+          langModeBtn.textContent = LANG_MODES[langModeIndex].label;
+          langModeBtn.disabled = false;
+          langModeBtn.style.opacity = "1";
+        }
       }
 
       function getSpokenEnglish(item) {
@@ -681,9 +747,10 @@
             currentIndex = 0;
             isFlipped = false;
             flashcard.classList.remove("flipped");
+            updateLangButtonState();
             renderCategories();
             if (mode === "learn") {
-              renderCard(false);
+              renderCard(true);
             } else {
               setupGameRound();
             }
@@ -695,14 +762,35 @@
       function renderCard(shouldSpeak = true) {
         const cards = DECKS[currentCategory];
         const item = cards[currentIndex];
+        const hanziMode = isHanziCategory();
 
-        renderMedia(frontMedia, item, false);
-        renderMedia(backMedia, item, true);
+        if (hanziMode) {
+          // 正面只顯示大中文字，不顯示圖案，訓練純認字；背面顯示圖示提示
+          frontMedia.style.display = "none";
+          frontWord.classList.add("hanzi-focus");
+          frontWord.textContent = item.zh;
+          frontCantonese.style.display = "none";
+          frontHint.textContent = "點擊聽廣東話發音／翻看圖示";
 
-        frontWord.textContent = item.word;
-        frontCantonese.textContent = item.zh;
-        backWord.textContent = item.word;
-        backCantonese.textContent = item.zh;
+          renderMedia(backMedia, item, true);
+          backWord.textContent = item.zh;
+          backCantonese.style.display = "none";
+        } else {
+          frontMedia.style.display = "flex";
+          frontWord.classList.remove("hanzi-focus");
+          frontCantonese.style.display = "block";
+          frontHint.textContent = "點擊翻卡並聽發音";
+          backCantonese.style.display = "block";
+
+          renderMedia(frontMedia, item, false);
+          renderMedia(backMedia, item, true);
+
+          frontWord.textContent = item.word;
+          frontCantonese.textContent = item.zh;
+          backWord.textContent = item.word;
+          backCantonese.textContent = item.zh;
+        }
+
         cardCounter.textContent = `${currentIndex + 1} / ${cards.length}`;
 
         if (shouldSpeak) {
@@ -726,17 +814,31 @@
         }
       }
 
+      function speakPrompt() {
+        if (!targetCard) return;
+        if (isHanziCategory()) {
+          Speech.speakBilingual("", `搵吓 ${targetCard.zh} 字`, "zh");
+        } else {
+          Speech.speakBilingual(
+            `Find ${getSpokenEnglish(targetCard)}`,
+            `搵吓 ${targetCard.zh}`,
+            getCurrentLangMode()
+          );
+        }
+      }
+
       function setupGameRound() {
         roundLocked = false;
         const pool = DECKS[currentCategory];
+        const hanziMode = isHanziCategory();
         targetCard = pool[Math.floor(Math.random() * pool.length)];
 
-        gamePrompt.textContent = `找出：${targetCard.word}（${targetCard.zh}）`;
-        Speech.speakBilingual(
-          `Find ${getSpokenEnglish(targetCard)}`,
-          `搵吓 ${targetCard.zh}`,
-          getCurrentLangMode()
-        );
+        if (hanziMode) {
+          gamePrompt.textContent = `🔊 找出「${targetCard.zh}」字（點擊重聽）`;
+        } else {
+          gamePrompt.textContent = `找出：${targetCard.word}（${targetCard.zh}）`;
+        }
+        speakPrompt();
 
         const distractors = pool
           .filter((item) => item.word !== targetCard.word)
@@ -751,21 +853,29 @@
           btn.type = "button";
           btn.className = "choice-card";
 
-          const mediaDiv = document.createElement("div");
-          mediaDiv.className = "media-slot";
-          renderMedia(mediaDiv, item, false);
+          if (hanziMode) {
+            // 認字小測驗只顯示中文字形，不靠圖案猜答案
+            const wordDiv = document.createElement("div");
+            wordDiv.className = "word-label hanzi-choice";
+            wordDiv.textContent = item.zh;
+            btn.appendChild(wordDiv);
+          } else {
+            const mediaDiv = document.createElement("div");
+            mediaDiv.className = "media-slot";
+            renderMedia(mediaDiv, item, false);
 
-          const wordDiv = document.createElement("div");
-          wordDiv.className = "word-label";
-          wordDiv.textContent = item.word;
+            const wordDiv = document.createElement("div");
+            wordDiv.className = "word-label";
+            wordDiv.textContent = item.word;
 
-          const zhDiv = document.createElement("div");
-          zhDiv.className = "sub-label";
-          zhDiv.textContent = item.zh;
+            const zhDiv = document.createElement("div");
+            zhDiv.className = "sub-label";
+            zhDiv.textContent = item.zh;
 
-          btn.appendChild(mediaDiv);
-          btn.appendChild(wordDiv);
-          btn.appendChild(zhDiv);
+            btn.appendChild(mediaDiv);
+            btn.appendChild(wordDiv);
+            btn.appendChild(zhDiv);
+          }
 
           btn.addEventListener("click", () => {
             if (roundLocked) return;
@@ -787,7 +897,7 @@
               btn.classList.add("wrong");
               Speech.speakBilingual(
                 "Try again",
-                "再試一次",
+                hanziMode ? `呢個係 ${item.zh}，再試一次` : "再試一次",
                 getCurrentLangMode(),
                 () => {
                   setTimeout(() => {
@@ -802,9 +912,12 @@
         });
       }
 
+      gamePrompt.addEventListener("click", speakPrompt);
+
       langModeBtn.addEventListener("click", () => {
+        if (isHanziCategory()) return;
         langModeIndex = (langModeIndex + 1) % LANG_MODES.length;
-        langModeBtn.textContent = LANG_MODES[langModeIndex].label;
+        updateLangButtonState();
       });
 
       flashcardWrap.addEventListener("click", () => {
@@ -833,6 +946,7 @@
       btnLearn.addEventListener("click", () => setMode("learn"));
       btnGame.addEventListener("click", () => setMode("game"));
 
+      updateLangButtonState();
       renderCategories();
       renderCard(false);
     })();
