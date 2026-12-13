@@ -109,7 +109,6 @@
       justify-content: center;
     }
 
-    /* 字母互動牆工具列 */
     .alpha-toolbar {
       width: 100%;
       display: none;
@@ -243,6 +242,21 @@
       line-height: 1.1;
     }
 
+    .case-pair-art {
+      font-size: 4.2rem;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+
+    .num-art {
+      font-size: 4.8rem;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--primary);
+    }
+
     .word-label {
       font-size: 1.9rem;
       font-weight: 800;
@@ -351,6 +365,14 @@
       font-size: 3.3rem;
     }
 
+    .choice-card .case-pair-art {
+      font-size: 2.7rem;
+    }
+
+    .choice-card .num-art {
+      font-size: 3.1rem;
+    }
+
     .choice-card .word-label {
       font-size: 1.3rem;
     }
@@ -445,32 +467,31 @@
         { letter: "A", upper: "A", lower: "a", word: "A a", speakEn: "a", zh: "A", emoji: "🅰️", backEmoji: "🍎" },
         { letter: "B", upper: "B", lower: "b", word: "B b", speakEn: "b", zh: "B", emoji: "🅱️", backEmoji: "🐻" },
         { letter: "C", upper: "C", lower: "c", word: "C c", speakEn: "c", zh: "C", emoji: "©️", backEmoji: "🐱" },
-        { letter: "D", upper: "D", lower: "d", word: "D d", speakEn: "d", zh: "D", emoji: "🔤", backEmoji: "🐶" },
-        { letter: "E", upper: "E", lower: "e", word: "E e", speakEn: "e", zh: "E", emoji: "🔤", backEmoji: "🥚" },
-        { letter: "F", upper: "F", lower: "f", word: "F f", speakEn: "f", zh: "F", emoji: "🔤", backEmoji: "🐸" },
-        { letter: "G", upper: "G", lower: "g", word: "G g", speakEn: "g", zh: "G", emoji: "🔤", backEmoji: "🍇" },
-        { letter: "H", upper: "H", lower: "h", word: "H h", speakEn: "h", zh: "H", emoji: "🔤", backEmoji: "🏠" },
+        { letter: "D", upper: "D", lower: "d", word: "D d", speakEn: "d", zh: "D", casePairText: "D d", backEmoji: "🐶" },
+        { letter: "E", upper: "E", lower: "e", word: "E e", speakEn: "e", zh: "E", casePairText: "E e", backEmoji: "🥚" },
+        { letter: "F", upper: "F", lower: "f", word: "F f", speakEn: "f", zh: "F", casePairText: "F f", backEmoji: "🐸" },
+        { letter: "G", upper: "G", lower: "g", word: "G g", speakEn: "g", zh: "G", casePairText: "G g", backEmoji: "🍇" },
+        { letter: "H", upper: "H", lower: "h", word: "H h", speakEn: "h", zh: "H", casePairText: "H h", backEmoji: "🏠" },
         { letter: "I", upper: "I", lower: "i", word: "I i", speakEn: "i", zh: "I", emoji: "ℹ️", backEmoji: "🍦" },
-        { letter: "J", upper: "J", lower: "j", word: "J j", speakEn: "j", zh: "J", emoji: "🔤", backEmoji: "🧃" },
-        { letter: "K", upper: "K", lower: "k", word: "K k", speakEn: "k", zh: "K", emoji: "🔤", backEmoji: "🪁" },
-        { letter: "L", upper: "L", lower: "l", word: "L l", speakEn: "l", zh: "L", emoji: "🔤", backEmoji: "🦁" },
+        { letter: "J", upper: "J", lower: "j", word: "J j", speakEn: "j", zh: "J", casePairText: "J j", backEmoji: "🧃" },
+        { letter: "K", upper: "K", lower: "k", word: "K k", speakEn: "k", zh: "K", casePairText: "K k", backEmoji: "🪁" },
+        { letter: "L", upper: "L", lower: "l", word: "L l", speakEn: "l", zh: "L", casePairText: "L l", backEmoji: "🦁" },
         { letter: "M", upper: "M", lower: "m", word: "M m", speakEn: "m", zh: "M", emoji: "Ⓜ️", backEmoji: "🌙" },
-        { letter: "N", upper: "N", lower: "n", word: "N n", speakEn: "n", zh: "N", emoji: "🔤", backEmoji: "🪺" },
+        { letter: "N", upper: "N", lower: "n", word: "N n", speakEn: "n", zh: "N", casePairText: "N n", backEmoji: "🪺" },
         { letter: "O", upper: "O", lower: "o", word: "O o", speakEn: "o", zh: "O", emoji: "⭕", backEmoji: "🍊" },
         { letter: "P", upper: "P", lower: "p", word: "P p", speakEn: "p", zh: "P", emoji: "🅿️", backEmoji: "🐷" },
-        { letter: "Q", upper: "Q", lower: "q", word: "Q q", speakEn: "q", zh: "Q", emoji: "🔤", backEmoji: "👑" },
+        { letter: "Q", upper: "Q", lower: "q", word: "Q q", speakEn: "q", zh: "Q", casePairText: "Q q", backEmoji: "👑" },
         { letter: "R", upper: "R", lower: "r", word: "R r", speakEn: "r", zh: "R", emoji: "®️", backEmoji: "🌈" },
-        { letter: "S", upper: "S", lower: "s", word: "S s", speakEn: "s", zh: "S", emoji: "🔤", backEmoji: "☀️" },
-        { letter: "T", upper: "T", lower: "t", word: "T t", speakEn: "t", zh: "T", emoji: "🔤", backEmoji: "🐢" },
-        { letter: "U", upper: "U", lower: "u", word: "U u", speakEn: "u", zh: "U", emoji: "🔤", backEmoji: "☔" },
-        { letter: "V", upper: "V", lower: "v", word: "V v", speakEn: "v", zh: "V", emoji: "🔤", backEmoji: "🎻" },
-        { letter: "W", upper: "W", lower: "w", word: "W w", speakEn: "w", zh: "W", emoji: "🔤", backEmoji: "🐳" },
-        { letter: "X", upper: "X", lower: "x", word: "X x", speakEn: "x", zh: "X", emoji: "🔤", backEmoji: "🎵" },
-        { letter: "Y", upper: "Y", lower: "y", word: "Y y", speakEn: "y", zh: "Y", emoji: "🔤", backEmoji: "🪀" },
+        { letter: "S", upper: "S", lower: "s", word: "S s", speakEn: "s", zh: "S", casePairText: "S s", backEmoji: "☀️" },
+        { letter: "T", upper: "T", lower: "t", word: "T t", speakEn: "t", zh: "T", casePairText: "T t", backEmoji: "🐢" },
+        { letter: "U", upper: "U", lower: "u", word: "U u", speakEn: "u", zh: "U", casePairText: "U u", backEmoji: "☔" },
+        { letter: "V", upper: "V", lower: "v", word: "V v", speakEn: "v", zh: "V", casePairText: "V v", backEmoji: "🎻" },
+        { letter: "W", upper: "W", lower: "w", word: "W w", speakEn: "w", zh: "W", casePairText: "W w", backEmoji: "🐳" },
+        { letter: "X", upper: "X", lower: "x", word: "X x", speakEn: "x", zh: "X", casePairText: "X x", backEmoji: "🎵" },
+        { letter: "Y", upper: "Y", lower: "y", word: "Y y", speakEn: "y", zh: "Y", casePairText: "Y y", backEmoji: "🪀" },
         { letter: "Z", upper: "Z", lower: "z", word: "Z z", speakEn: "z", zh: "Z", emoji: "💤", backEmoji: "🦓" }
       ];
 
-      // 來自認字.xlsx 的全部 26 個中文字
       const HANZI_CARDS = [
         { word: "人", zh: "人", emoji: "🧑", backEmoji: "🧑", hanziOnly: true },
         { word: "月", zh: "月", emoji: "🌙", backEmoji: "🌙", hanziOnly: true },
@@ -580,16 +601,16 @@
           { word: "Eight", zh: "八", emoji: "8️⃣", backEmoji: "🐙" },
           { word: "Nine", zh: "九", emoji: "9️⃣", backEmoji: "🐱" },
           { word: "Ten", zh: "十", emoji: "🔟", backEmoji: "🙌" },
-          { word: "Eleven", zh: "十一", emoji: "1️⃣", backEmoji: "🕚" },
-          { word: "Twelve", zh: "十二", emoji: "2️⃣", backEmoji: "🕛" },
-          { word: "Thirteen", zh: "十三", emoji: "3️⃣", backEmoji: "🔢" },
-          { word: "Fourteen", zh: "十四", emoji: "4️⃣", backEmoji: "🔢" },
-          { word: "Fifteen", zh: "十五", emoji: "5️⃣", backEmoji: "🔢" },
-          { word: "Sixteen", zh: "十六", emoji: "6️⃣", backEmoji: "🔢" },
-          { word: "Seventeen", zh: "十七", emoji: "7️⃣", backEmoji: "🔢" },
-          { word: "Eighteen", zh: "十八", emoji: "8️⃣", backEmoji: "🔢" },
-          { word: "Nineteen", zh: "十九", emoji: "9️⃣", backEmoji: "🔢" },
-          { word: "Twenty", zh: "二十", emoji: "2️⃣", backEmoji: "🎉" }
+          { word: "Eleven", zh: "十一", numberText: "11", backNumberText: "11" },
+          { word: "Twelve", zh: "十二", numberText: "12", backNumberText: "12" },
+          { word: "Thirteen", zh: "十三", numberText: "13", backNumberText: "13" },
+          { word: "Fourteen", zh: "十四", numberText: "14", backNumberText: "14" },
+          { word: "Fifteen", zh: "十五", numberText: "15", backNumberText: "15" },
+          { word: "Sixteen", zh: "十六", numberText: "16", backNumberText: "16" },
+          { word: "Seventeen", zh: "十七", numberText: "17", backNumberText: "17" },
+          { word: "Eighteen", zh: "十八", numberText: "18", backNumberText: "18" },
+          { word: "Nineteen", zh: "十九", numberText: "19", backNumberText: "19" },
+          { word: "Twenty", zh: "二十", numberText: "20", backNumberText: "20" }
         ],
         "形狀 Shapes": [
           { word: "Star", zh: "星星", emoji: "⭐", backEmoji: "🌙" },
@@ -756,7 +777,6 @@
       let targetCard = null;
       let roundLocked = false;
 
-      // 字母類別狀態：預設顯示 26 字母牆（可切換 'wall' 或 'card'），大小楷預設 'upper'（可切 'lower'）
       let alphaViewMode = "wall";
       let letterCase = "upper";
       let isPointerSweeping = false;
@@ -900,6 +920,17 @@
 
       function renderMedia(containerEl, item, useBackEmoji) {
         containerEl.innerHTML = "";
+        const numText = useBackEmoji ? (item.backNumberText || item.numberText) : item.numberText;
+        if (numText) {
+          containerEl.innerHTML = `<div class="num-art">${numText}</div>`;
+          return;
+        }
+
+        if (!useBackEmoji && item.casePairText) {
+          containerEl.innerHTML = `<div class="case-pair-art">${item.casePairText}</div>`;
+          return;
+        }
+
         const fallbackEmoji = useBackEmoji ? (item.backEmoji || item.emoji) : item.emoji;
 
         const showEmoji = () => {
