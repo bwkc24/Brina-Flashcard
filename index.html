@@ -546,7 +546,6 @@
         { word: "山", zh: "山", emoji: "⛰️", backEmoji: "⛰️", hanziOnly: true }
       ];
 
-      // ========== SVG 形狀產生器 ==========
       function createShapeSVG(shape, color) {
         const c = color || "#F9A8D4";
         const stroke = "rgba(0,0,0,0.08)";
@@ -689,13 +688,10 @@
           { word: "Twenty", zh: "二十", numberText: "20", backNumberText: "20" }
         ],
         "形狀 Shapes": [
-          // ===== 平面基礎（優先） =====
           { word: "Circle", zh: "圓形", shape: "circle", shapeColor: "#F9A8D4", backEmoji: "⚽" },
           { word: "Triangle", zh: "三角形", shape: "triangle", shapeColor: "#7DD3FC", backEmoji: "🔺" },
           { word: "Square", zh: "正方形", shape: "square", shapeColor: "#F9A8D4", backEmoji: "🎁" },
           { word: "Rectangle", zh: "長方形", shape: "rectangle", shapeColor: "#FDA4AF", backEmoji: "📱" },
-
-          // ===== 其他平面形狀 =====
           { word: "Oval", zh: "橢圓形", shape: "oval", shapeColor: "#FDBA74", backEmoji: "🥚" },
           { word: "Heart", zh: "心形", shape: "heart", shapeColor: "#FB7185", backEmoji: "💖" },
           { word: "Star", zh: "星星", shape: "star", shapeColor: "#FDE047", backEmoji: "⭐" },
@@ -709,8 +705,6 @@
           { word: "Trapezoid", zh: "梯形", shape: "trapezoid", shapeColor: "#C4B5FD", backEmoji: "梯形" },
           { word: "Parallelogram", zh: "平行四邊形", shape: "parallelogram", shapeColor: "#93C5FD", backEmoji: "▭" },
           { word: "Kite", zh: "風箏", shape: "kite", shapeColor: "#86EFAC", backEmoji: "🪁" },
-
-          // ===== 立體形狀（較後） =====
           { word: "Cone", zh: "圓錐", shape: "cone", shapeColor: "#86EFAC", backEmoji: "🍦" },
           { word: "Cube", zh: "立方體", shape: "cube", shapeColor: "#FDA4AF", backEmoji: "🧊" },
           { word: "Cylinder", zh: "圓柱體", shape: "cylinder", shapeColor: "#93C5FD", backEmoji: "🥫" },
@@ -909,12 +903,17 @@
 
       function getCurrentLangMode() {
         if (isHanziCategory()) return "zh";
+        if (isAlphabetCategory()) return "en";
         return LANG_MODES[langModeIndex].id;
       }
 
       function updateLangButtonState() {
         if (isHanziCategory()) {
           langModeBtn.textContent = "語音：廣東話（靈糧認字專用）";
+          langModeBtn.disabled = true;
+          langModeBtn.style.opacity = "0.75";
+        } else if (isAlphabetCategory()) {
+          langModeBtn.textContent = "語音：英文（字母專用）";
           langModeBtn.disabled = true;
           langModeBtn.style.opacity = "0.75";
         } else {
@@ -1004,7 +1003,6 @@
       function renderMedia(containerEl, item, useBackEmoji) {
         containerEl.innerHTML = "";
 
-        // 形狀用 SVG 畫（正面）
         if (!useBackEmoji && item.shape) {
           containerEl.innerHTML = createShapeSVG(item.shape, item.shapeColor);
           return;
@@ -1276,7 +1274,7 @@
       gamePrompt.addEventListener("click", speakPrompt);
 
       langModeBtn.addEventListener("click", () => {
-        if (isHanziCategory()) return;
+        if (isHanziCategory() || isAlphabetCategory()) return;
         langModeIndex = (langModeIndex + 1) % LANG_MODES.length;
         updateLangButtonState();
       });
