@@ -242,6 +242,14 @@
       line-height: 1.1;
     }
 
+    .color-swatch {
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      box-shadow: 0 8px 18px rgba(43, 45, 66, 0.14), inset 0 0 0 3px rgba(255, 255, 255, 0.45);
+      border: 2px solid rgba(43, 45, 66, 0.14);
+    }
+
     .case-pair-art {
       font-size: 4.2rem;
       font-weight: 900;
@@ -363,6 +371,12 @@
 
     .choice-card .emoji-art {
       font-size: 3.3rem;
+    }
+
+    .choice-card .color-swatch {
+      width: 74px;
+      height: 74px;
+      border-radius: 20px;
     }
 
     .choice-card .case-pair-art {
@@ -569,26 +583,26 @@
           { word: "Juice", zh: "果汁", emoji: "🧃", backEmoji: "🥤" }
         ],
         "顏色 Colors": [
-          { word: "Red", zh: "紅色", emoji: "❤️", backEmoji: "🍓" },
-          { word: "Blue", zh: "藍色", emoji: "💙", backEmoji: "🐳" },
-          { word: "Yellow", zh: "黃色", emoji: "💛", backEmoji: "☀️" },
-          { word: "Green", zh: "綠色", emoji: "💚", backEmoji: "🌿" },
-          { word: "Orange", zh: "橙色", emoji: "🧡", backEmoji: "🍊" },
-          { word: "Purple", zh: "紫色", emoji: "💜", backEmoji: "🍇" },
-          { word: "Pink", zh: "粉紅色", emoji: "🩷", backEmoji: "🌸" },
-          { word: "Brown", zh: "啡色", emoji: "🤎", backEmoji: "🍫" },
-          { word: "Black", zh: "黑色", emoji: "🖤", backEmoji: "🐱" },
-          { word: "White", zh: "白色", emoji: "🤍", backEmoji: "☁️" },
-          { word: "Gray", zh: "灰色", emoji: "🩶", backEmoji: "🐘" },
-          { word: "Gold", zh: "金色", emoji: "🟨", backEmoji: "⭐" },
-          { word: "Silver", zh: "銀色", emoji: "⬜", backEmoji: "🌙" },
-          { word: "Light Blue", zh: "淺藍色", emoji: "🩵", backEmoji: "💧" },
-          { word: "Dark Blue", zh: "深藍色", emoji: "🟦", backEmoji: "🌊" },
-          { word: "Lime", zh: "青綠色", emoji: "🟩", backEmoji: "🐸" },
-          { word: "Peach", zh: "桃色", emoji: "🍑", backEmoji: "🍑" },
-          { word: "Coral", zh: "珊瑚色", emoji: "🟥", backEmoji: "🪸" },
-          { word: "Cream", zh: "奶油色", emoji: "🟨", backEmoji: "🍦" },
-          { word: "Rainbow", zh: "彩虹色", emoji: "🌈", backEmoji: "🌦️" }
+          { word: "Red", zh: "紅色", colorStyle: "#E63946", backColorStyle: "#E63946" },
+          { word: "Blue", zh: "藍色", colorStyle: "#1D4ED8", backColorStyle: "#1D4ED8" },
+          { word: "Yellow", zh: "黃色", colorStyle: "#FACC15", backColorStyle: "#FACC15" },
+          { word: "Green", zh: "綠色", colorStyle: "#16A34A", backColorStyle: "#16A34A" },
+          { word: "Orange", zh: "橙色", colorStyle: "#F97316", backColorStyle: "#F97316" },
+          { word: "Purple", zh: "紫色", colorStyle: "#9333EA", backColorStyle: "#9333EA" },
+          { word: "Pink", zh: "粉紅色", colorStyle: "#F472B6", backColorStyle: "#F472B6" },
+          { word: "Brown", zh: "啡色", colorStyle: "#78350F", backColorStyle: "#78350F" },
+          { word: "Black", zh: "黑色", colorStyle: "#18181B", backColorStyle: "#18181B" },
+          { word: "White", zh: "白色", colorStyle: "#FFFFFF", backColorStyle: "#FFFFFF" },
+          { word: "Gray", zh: "灰色", colorStyle: "#9CA3AF", backColorStyle: "#9CA3AF" },
+          { word: "Gold", zh: "金色", colorStyle: "linear-gradient(135deg, #FDE047, #CA8A04)", backColorStyle: "linear-gradient(135deg, #FDE047, #CA8A04)" },
+          { word: "Silver", zh: "銀色", colorStyle: "linear-gradient(135deg, #F1F5F9, #94A3B8)", backColorStyle: "linear-gradient(135deg, #F1F5F9, #94A3B8)" },
+          { word: "Light Blue", zh: "淺藍色", colorStyle: "#7DD3FC", backColorStyle: "#7DD3FC" },
+          { word: "Dark Blue", zh: "深藍色", colorStyle: "#1E3A8A", backColorStyle: "#1E3A8A" },
+          { word: "Lime", zh: "青綠色", colorStyle: "#84CC16", backColorStyle: "#84CC16" },
+          { word: "Peach", zh: "桃色", colorStyle: "#FDBA74", backColorStyle: "#FDBA74" },
+          { word: "Coral", zh: "珊瑚色", colorStyle: "#FB7185", backColorStyle: "#FB7185" },
+          { word: "Cream", zh: "奶油色", colorStyle: "#FEF3C7", backColorStyle: "#FEF3C7" },
+          { word: "Rainbow", zh: "彩虹色", colorStyle: "linear-gradient(135deg, #EF4444 0%, #F97316 18%, #FACC15 36%, #22C55E 54%, #3B82F6 74%, #A855F7 100%)", backColorStyle: "linear-gradient(135deg, #EF4444 0%, #F97316 18%, #FACC15 36%, #22C55E 54%, #3B82F6 74%, #A855F7 100%)" }
         ],
         "數字 Numbers": [
           { word: "One", zh: "一", emoji: "1️⃣", backEmoji: "⭐" },
@@ -920,6 +934,16 @@
 
       function renderMedia(containerEl, item, useBackEmoji) {
         containerEl.innerHTML = "";
+
+        const colorValue = useBackEmoji ? (item.backColorStyle || item.colorStyle) : item.colorStyle;
+        if (colorValue) {
+          const swatch = document.createElement("div");
+          swatch.className = "color-swatch";
+          swatch.style.background = colorValue;
+          containerEl.appendChild(swatch);
+          return;
+        }
+
         const numText = useBackEmoji ? (item.backNumberText || item.numberText) : item.numberText;
         if (numText) {
           containerEl.innerHTML = `<div class="num-art">${numText}</div>`;
